@@ -55,16 +55,17 @@ install_base_packages() {
     esac
 
     # Common set (names differ slightly per distro).
-    local base_pacman=(git curl wget zsh kitty rofi picom feh dunst flameshot
-        playerctl brightnessctl network-manager-applet ripgrep fd bat fzf eza
-        zoxide starship unzip ttf-jetbrains-mono-nerd python-psutil
+    local base_pacman=(git curl wget zsh neovim kitty rofi picom feh dunst
+        flameshot playerctl brightnessctl network-manager-applet ripgrep fd bat
+        fzf eza zoxide starship unzip ttf-jetbrains-mono-nerd python-psutil
         python-qtile qtile-extras)
-    local base_apt=(git curl wget zsh kitty rofi picom feh dunst flameshot
-        playerctl brightnessctl network-manager-gnome ripgrep fd-find bat fzf
-        unzip fonts-jetbrains-mono python3-psutil python3-pip pipx)
-    local base_dnf=(git curl wget zsh kitty rofi picom feh dunst flameshot
-        playerctl brightnessctl network-manager-applet ripgrep fd-find bat fzf
-        eza zoxide unzip jetbrains-mono-fonts python3-psutil python3-pip pipx)
+    local base_apt=(git curl wget zsh neovim kitty rofi picom feh dunst
+        flameshot playerctl brightnessctl network-manager-gnome ripgrep fd-find
+        bat fzf unzip fonts-jetbrains-mono python3-psutil python3-pip pipx)
+    local base_dnf=(git curl wget zsh neovim kitty rofi picom feh dunst
+        flameshot playerctl brightnessctl network-manager-applet ripgrep fd-find
+        bat fzf eza zoxide unzip jetbrains-mono-fonts python3-psutil python3-pip
+        pipx)
 
     case "$PM" in
         pacman) pm_install "${base_pacman[@]}" ;;
@@ -160,6 +161,8 @@ link_configs() {
     # qtile
     link "$REPO_DIR/qtile"            "$CONFIG/qtile"
     chmod +x "$REPO_DIR/qtile/autostart.sh"
+    # neovim
+    link "$REPO_DIR/nvim"             "$CONFIG/nvim"
     # kitty
     link "$REPO_DIR/kitty/kitty.conf" "$CONFIG/kitty/kitty.conf"
     mkdir -p "$CONFIG/kitty/themes"

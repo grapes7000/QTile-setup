@@ -42,13 +42,17 @@ Installer flags:
 
 ## Switching themes — the whole point
 
-**Option A — one command** (changes qtile *and* kitty, then live-reloads both):
+**Option A — one command** — reskins **qtile, kitty, the starship prompt, and
+Neovim** together, live-reloading qtile and kitty:
 
 ```bash
 switch-theme            # interactive picker (uses fzf/rofi if available)
 switch-theme gruvbox    # switch directly
 switch-theme --list     # list available presets
 ```
+
+(The starship prompt updates on your next prompt automatically; open Neovim
+instances pick up the new colorscheme the next time you launch them.)
 
 **Option B — one line, by hand:** edit `ACTIVE_THEME` in `~/.config/qtile/theme.py`:
 
@@ -60,6 +64,10 @@ Both **colors and shapes** (gaps, corner radius, border width, bar height, font)
 come from the theme file, so the entire look changes together. For example
 `gruvbox` deliberately uses chunkier borders and near-square corners for a retro
 feel, while the Catppuccin flavors are soft and rounded.
+
+Everything stays in sync — the **starship prompt** uses matching palettes and
+**Neovim** loads the matching colorscheme (with a themed `lualine` statusline),
+so your bar, terminal, prompt, and editor all share one look.
 
 ---
 
@@ -114,10 +122,12 @@ file), `extract <archive>` (unpacks almost any archive format).
 
 ## What gets installed
 
-- **Shell:** zsh, oh-my-zsh, starship prompt
+- **Shell:** zsh, oh-my-zsh, starship prompt (theme-aware palettes)
 - **zsh plugins:** autosuggestions, syntax-highlighting, completions,
   history-substring-search, plus omz's `git`, `sudo`, `fzf`, `zoxide`,
   `extract`, `colored-man-pages`
+- **Editor:** Neovim with a lean `init.lua` (lazy.nvim, themed `lualine`, and
+  matching colorschemes: catppuccin, nord.nvim, gruvbox.nvim)
 - **CLI tools:** eza, bat, fd, ripgrep, fzf, zoxide
 - **Desktop:** qtile (+ qtile-extras for the rounded "pill" bar), kitty, rofi,
   picom, dunst, feh, flameshot, playerctl, brightnessctl, network applet
@@ -133,7 +143,10 @@ scripts/switch-theme.sh    one-command theme swapper (linked as `switch-theme`)
 zsh/
   zshrc                    oh-my-zsh + starship + plugins
   aliases.zsh              all aliases & helper functions
-  starship.toml            the prompt
+  starship.toml            the prompt (one palette per theme; `palette = ...`)
+nvim/
+  init.lua                 lean neovim config (lazy.nvim + lualine)
+  lua/theme.lua            <- active colorscheme (one line)
 qtile/
   config.py                thin entry point (wires the modules together)
   theme.py                 <- ACTIVE_THEME lives here
@@ -152,13 +165,22 @@ kitty/
 Drop one file in `qtile/themes/`, say `mytheme.py`, copying the structure of any
 existing theme — it must define a `colors` dict and a `shape` dict with the same
 keys (they're validated on load, so a typo fails loudly with a clear message).
-Optionally add a matching `kitty/themes/mytheme.conf`. Then:
+qtile discovers it automatically. To carry the same name across everything else,
+optionally add:
+
+- `kitty/themes/mytheme.conf` — a matching kitty palette
+- a `[palettes.mytheme]` block in `zsh/starship.toml`
+- an entry in the `THEMES` table in `nvim/init.lua` (pointing at a colorscheme
+  plugin/variant)
+
+Then:
 
 ```bash
 switch-theme mytheme
 ```
 
-No code changes needed — the loader and switcher discover it automatically.
+`switch-theme` sets all of them at once; anything you didn't add is simply left
+untouched (Neovim, for instance, falls back to its default colorscheme).
 
 ---
 

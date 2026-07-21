@@ -1,25 +1,32 @@
-# Starship prompt — clean, informative, two-line, Nerd-Font powered.
+# Starship prompt — clean, two-line, Nerd-Font powered, and THEME-AWARE.
 # Docs: https://starship.rs/config/   |  Requires a Nerd Font in your terminal.
+#
+# Colours come from named palettes below, so the prompt matches your desktop
+# theme. Switch everything at once with `switch-theme <name>`, or change just
+# this prompt by editing the ONE line:  palette = "..."  (see the presets at the
+# bottom of this file).
+
+palette = "catppuccin_mocha"
 
 add_newline = true
 command_timeout = 1000
 
 format = """
-[](fg:#89b4fa)\
+[](fg:seg1)\
 $os\
 $username\
-[](bg:#b4befe fg:#89b4fa)\
+[](bg:seg2 fg:seg1)\
 $directory\
-[](fg:#b4befe bg:#a6e3a1)\
+[](fg:seg2 bg:seg3)\
 $git_branch\
 $git_status\
-[](fg:#a6e3a1 bg:#f9e2af)\
+[](fg:seg3 bg:seg4)\
 $nodejs\
 $python\
 $rust\
 $golang\
 $package\
-[](fg:#f9e2af)\
+[](fg:seg4)\
 $fill\
 $cmd_duration\
 $time\
@@ -27,16 +34,16 @@ $line_break\
 $character"""
 
 [character]
-success_symbol = "[❯](bold #a6e3a1)"
-error_symbol   = "[❯](bold #f38ba8)"
-vimcmd_symbol  = "[❮](bold #f9e2af)"
+success_symbol = "[❯](bold success)"
+error_symbol   = "[❯](bold error)"
+vimcmd_symbol  = "[❮](bold caret)"
 
 [fill]
 symbol = " "
 
 [os]
 disabled = false
-style = "bg:#89b4fa fg:#1e1e2e"
+style = "bg:seg1 fg:base"
 [os.symbols]
 Arch = "󰣇 "
 Ubuntu = " "
@@ -47,12 +54,12 @@ Linux = " "
 
 [username]
 show_always = false
-style_user = "bg:#89b4fa fg:#1e1e2e"
-style_root = "bg:#f38ba8 fg:#1e1e2e"
+style_user = "bg:seg1 fg:base"
+style_root = "bg:root fg:base"
 format = "[ $user ]($style)"
 
 [directory]
-style = "bg:#b4befe fg:#1e1e2e"
+style = "bg:seg2 fg:base"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
@@ -66,45 +73,127 @@ read_only = " 󰌾"
 
 [git_branch]
 symbol = ""
-style = "bg:#a6e3a1 fg:#1e1e2e"
+style = "bg:seg3 fg:base"
 format = "[ $symbol $branch ]($style)"
 
 [git_status]
-style = "bg:#a6e3a1 fg:#1e1e2e"
+style = "bg:seg3 fg:base"
 format = "[$all_status$ahead_behind ]($style)"
 
 [nodejs]
 symbol = ""
-style = "bg:#f9e2af fg:#1e1e2e"
+style = "bg:seg4 fg:base"
 format = "[ $symbol $version ]($style)"
 
 [python]
 symbol = ""
-style = "bg:#f9e2af fg:#1e1e2e"
+style = "bg:seg4 fg:base"
 format = "[ $symbol $version ]($style)"
 
 [rust]
 symbol = ""
-style = "bg:#f9e2af fg:#1e1e2e"
+style = "bg:seg4 fg:base"
 format = "[ $symbol $version ]($style)"
 
 [golang]
 symbol = ""
-style = "bg:#f9e2af fg:#1e1e2e"
+style = "bg:seg4 fg:base"
 format = "[ $symbol $version ]($style)"
 
 [package]
 symbol = "󰏗 "
-style = "bg:#f9e2af fg:#1e1e2e"
+style = "bg:seg4 fg:base"
 format = "[ $symbol $version ]($style)"
 
 [cmd_duration]
 min_time = 500
-style = "fg:#f9e2af"
+style = "fg:caret"
 format = "[ 󱎫 $duration]($style)"
 
 [time]
 disabled = false
 time_format = "%H:%M"
-style = "fg:#a6adc8"
+style = "fg:muted"
 format = "[  $time ]($style)"
+
+# ─── Theme palettes ──────────────────────────────────────────────────────────
+# seg1..seg4 are the four powerline segment backgrounds; base is the dark text
+# drawn on them. Set `palette` (top of file) to one of these names.
+
+[palettes.catppuccin_mocha]
+seg1 = "#89b4fa"
+seg2 = "#b4befe"
+seg3 = "#a6e3a1"
+seg4 = "#f9e2af"
+base = "#1e1e2e"
+text = "#cdd6f4"
+muted = "#a6adc8"
+success = "#a6e3a1"
+error = "#f38ba8"
+caret = "#f9e2af"
+root = "#f38ba8"
+
+[palettes.catppuccin_macchiato]
+seg1 = "#8aadf4"
+seg2 = "#b7bdf8"
+seg3 = "#a6da95"
+seg4 = "#eed49f"
+base = "#24273a"
+text = "#cad3f5"
+muted = "#a5adcb"
+success = "#a6da95"
+error = "#ed8796"
+caret = "#eed49f"
+root = "#ed8796"
+
+[palettes.catppuccin_frappe]
+seg1 = "#8caaee"
+seg2 = "#babbf1"
+seg3 = "#a6d189"
+seg4 = "#e5c890"
+base = "#303446"
+text = "#c6d0f5"
+muted = "#a5adce"
+success = "#a6d189"
+error = "#e78284"
+caret = "#e5c890"
+root = "#e78284"
+
+[palettes.catppuccin_latte]
+seg1 = "#1e66f5"
+seg2 = "#7287fd"
+seg3 = "#40a02b"
+seg4 = "#df8e1d"
+base = "#eff1f5"
+text = "#4c4f69"
+muted = "#6c6f85"
+success = "#40a02b"
+error = "#d20f39"
+caret = "#df8e1d"
+root = "#d20f39"
+
+[palettes.nord]
+seg1 = "#5e81ac"
+seg2 = "#81a1c1"
+seg3 = "#a3be8c"
+seg4 = "#ebcb8b"
+base = "#2e3440"
+text = "#eceff4"
+muted = "#d8dee9"
+success = "#a3be8c"
+error = "#bf616a"
+caret = "#ebcb8b"
+root = "#bf616a"
+
+[palettes.gruvbox]
+seg1 = "#83a598"
+seg2 = "#8ec07c"
+seg3 = "#b8bb26"
+seg4 = "#fabd2f"
+base = "#282828"
+text = "#ebdbb2"
+muted = "#a89984"
+success = "#b8bb26"
+error = "#fb4934"
+caret = "#fabd2f"
+root = "#fb4934"

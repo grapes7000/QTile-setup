@@ -11,6 +11,8 @@ set -euo pipefail
 
 QTILE_DIR="${QTILE_DIR:-$HOME/.config/qtile}"
 KITTY_DIR="${KITTY_DIR:-$HOME/.config/kitty}"
+NVIM_DIR="${NVIM_DIR:-$HOME/.config/nvim}"
+STARSHIP_TOML="${STARSHIP_TOML:-$HOME/.config/starship.toml}"
 
 # Discover themes from the qtile themes/ directory (single source of truth).
 mapfile -t THEMES < <(
@@ -56,7 +58,19 @@ if [ -f "$KITTY_DIR/themes/$theme.conf" ]; then
     echo "  kitty   -> $theme"
 fi
 
-# 3) Live reload.
+# 3) starship — flip the active palette (all presets share one starship.toml).
+if [ -f "$STARSHIP_TOML" ]; then
+    sed -i -E "s/^palette = .*/palette = \"$theme\"/" "$STARSHIP_TOML"
+    echo "  starship-> $theme"
+fi
+
+# 4) neovim — rewrite the active colorscheme in lua/theme.lua.
+if [ -f "$NVIM_DIR/lua/theme.lua" ]; then
+    sed -i -E "s/^return .*/return \"$theme\"/" "$NVIM_DIR/lua/theme.lua"
+    echo "  nvim    -> $theme"
+fi
+
+# 5) Live reload what we can.
 if command -v qtile >/dev/null 2>&1; then
     qtile cmd-obj -o cmd -f reload_config >/dev/null 2>&1 \
         && echo "  reloaded qtile" || true
@@ -64,4 +78,6 @@ fi
 # SIGUSR1 tells every running kitty to re-read its config.
 pkill -USR1 -x kitty 2>/dev/null && echo "  reloaded kitty" || true
 
+# starship updates on the next prompt automatically — no reload needed.
+# Neovim picks up the new colorscheme the next time you launch it.
 echo "Done. Theme set to '$theme'."
