@@ -1,0 +1,110 @@
+# Starship prompt — clean, informative, two-line, Nerd-Font powered.
+# Docs: https://starship.rs/config/   |  Requires a Nerd Font in your terminal.
+
+add_newline = true
+command_timeout = 1000
+
+format = """
+[](fg:#89b4fa)\
+$os\
+$username\
+[](bg:#b4befe fg:#89b4fa)\
+$directory\
+[](fg:#b4befe bg:#a6e3a1)\
+$git_branch\
+$git_status\
+[](fg:#a6e3a1 bg:#f9e2af)\
+$nodejs\
+$python\
+$rust\
+$golang\
+$package\
+[](fg:#f9e2af)\
+$fill\
+$cmd_duration\
+$time\
+$line_break\
+$character"""
+
+[character]
+success_symbol = "[❯](bold #a6e3a1)"
+error_symbol   = "[❯](bold #f38ba8)"
+vimcmd_symbol  = "[❮](bold #f9e2af)"
+
+[fill]
+symbol = " "
+
+[os]
+disabled = false
+style = "bg:#89b4fa fg:#1e1e2e"
+[os.symbols]
+Arch = "󰣇 "
+Ubuntu = " "
+Debian = " "
+Fedora = " "
+Macos = " "
+Linux = " "
+
+[username]
+show_always = false
+style_user = "bg:#89b4fa fg:#1e1e2e"
+style_root = "bg:#f38ba8 fg:#1e1e2e"
+format = "[ $user ]($style)"
+
+[directory]
+style = "bg:#b4befe fg:#1e1e2e"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music"     = " "
+"Pictures"  = " "
+"Projects"  = " "
+
+[git_branch]
+symbol = ""
+style = "bg:#a6e3a1 fg:#1e1e2e"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "bg:#a6e3a1 fg:#1e1e2e"
+format = "[$all_status$ahead_behind ]($style)"
+
+[nodejs]
+symbol = ""
+style = "bg:#f9e2af fg:#1e1e2e"
+format = "[ $symbol $version ]($style)"
+
+[python]
+symbol = ""
+style = "bg:#f9e2af fg:#1e1e2e"
+format = "[ $symbol $version ]($style)"
+
+[rust]
+symbol = ""
+style = "bg:#f9e2af fg:#1e1e2e"
+format = "[ $symbol $version ]($style)"
+
+[golang]
+symbol = ""
+style = "bg:#f9e2af fg:#1e1e2e"
+format = "[ $symbol $version ]($style)"
+
+[package]
+symbol = "󰏗 "
+style = "bg:#f9e2af fg:#1e1e2e"
+format = "[ $symbol $version ]($style)"
+
+[cmd_duration]
+min_time = 500
+style = "fg:#f9e2af"
+format = "[ 󱎫 $duration]($style)"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "fg:#a6adc8"
+format = "[  $time ]($style)"
