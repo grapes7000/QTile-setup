@@ -11,8 +11,10 @@ run() {
     fi
 }
 
-# Compositor (shadows, rounded corners, transparency, tear-free)
-run picom picom --daemon
+# Compositor — blur, transparency, rounded corners, shadows, fades.
+# Uses the tuned config at ~/.config/picom/picom.conf. If picom fails to start
+# (e.g. no GLX on a VM) the desktop still works, just without the eye-candy.
+run picom picom --daemon --config "$HOME/.config/picom/picom.conf"
 
 # Wallpaper — drop your image at ~/.config/qtile/wallpaper.png (or edit path).
 WALL="$HOME/.config/qtile/wallpaper.png"

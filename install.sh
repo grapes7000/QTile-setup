@@ -163,6 +163,8 @@ link_configs() {
     chmod +x "$REPO_DIR/qtile/autostart.sh"
     # neovim
     link "$REPO_DIR/nvim"             "$CONFIG/nvim"
+    # picom (blur + transparency compositor)
+    link "$REPO_DIR/picom/picom.conf" "$CONFIG/picom/picom.conf"
     # kitty
     link "$REPO_DIR/kitty/kitty.conf" "$CONFIG/kitty/kitty.conf"
     mkdir -p "$CONFIG/kitty/themes"
