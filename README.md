@@ -130,8 +130,62 @@ file), `extract <archive>` (unpacks almost any archive format).
   matching colorschemes: catppuccin, nord.nvim, gruvbox.nvim)
 - **CLI tools:** eza, bat, fd, ripgrep, fzf, zoxide
 - **Desktop:** qtile (+ qtile-extras for the rounded "pill" bar), kitty, rofi,
-  picom, dunst, feh, flameshot, playerctl, brightnessctl, network applet
+  dunst, feh, flameshot, playerctl, brightnessctl, network applet
+- **Compositor:** picom, pre-configured for blur, transparency, rounded corners,
+  shadows and fades (see below)
 - **Font:** JetBrainsMono Nerd Font (needed for the icons/glyphs)
+
+---
+
+## Compositor — blur & transparency
+
+The desktop uses **picom** for a modern "glass" look, configured in
+[`picom/picom.conf`](picom/picom.conf) (symlinked to `~/.config/picom/picom.conf`
+and launched from `qtile/autostart.sh`). Out of the box you get:
+
+- **Blur** — `dual_kawase` blur behind translucent windows
+- **Transparency** — inactive windows dim to `0.92`; terminals ~`0.90`,
+  rofi/dunst ~`0.95`; **fullscreen apps are forced fully opaque** so video and
+  games stay sharp
+- **Rounded corners** (10px, matching the bar), soft **shadows**, and quick
+  **fade** animations
+- `glx` backend + vsync (tear-free)
+
+**Tuning** (all values are commented in `picom.conf`):
+
+| Want | Change |
+|---|---|
+| More / less blur | `blur.strength` (1–10) |
+| More / less see-through terminal | the `kitty`/`Alacritty` line under `opacity-rule`, or `background_opacity` in `kitty/kitty.conf` |
+| Rounder / sharper corners | `corner-radius` |
+
+### Disabling picom (VMs & GPU-less machines)
+
+The `glx` backend and `dual_kawase` blur need working GL/GPU support. In a **VM**
+or on a box without it, picom may fail to start, flicker, or lag. You have three
+options, easiest first:
+
+1. **Turn it off entirely** — comment out the picom line in
+   `~/.config/qtile/autostart.sh` and reload qtile (`Mod+Ctrl+r`), or just kill
+   it for the current session:
+   ```bash
+   pkill picom
+   ```
+   Everything still works — you just lose the blur/shadows/transparency.
+
+2. **Keep effects but use the software backend** — edit `~/.config/picom/picom.conf`:
+   ```ini
+   backend = "xrender";   # instead of "glx"
+   ```
+   and in the `blur:` block set `method = "none";`. This keeps transparency,
+   corners and shadows but drops GPU blur (much friendlier to VMs).
+
+3. **Run picom without the config** — start it with plain defaults:
+   `picom --daemon` (edit the autostart line to drop `--config …`).
+
+To make picom **fully opaque again** without removing it, set
+`inactive-opacity = 1.0`, `frame-opacity = 1.0`, and clear the `opacity-rule`
+list.
 
 ---
 
@@ -156,6 +210,8 @@ qtile/
 kitty/
   kitty.conf               includes theme.conf
   themes/*.conf            matching kitty palette per preset
+picom/
+  picom.conf               compositor: blur, transparency, corners, shadows
 ```
 
 ---
