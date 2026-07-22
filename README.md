@@ -201,6 +201,8 @@ zsh/
 nvim/
   init.lua                 lean neovim config (lazy.nvim + lualine)
   lua/theme.lua            <- active colorscheme (one line)
+docs/
+  qtile-python-guide.md    learn the Python behind the qtile config
 qtile/
   config.py                thin entry point (wires the modules together)
   theme.py                 <- ACTIVE_THEME lives here
@@ -213,6 +215,18 @@ kitty/
 picom/
   picom.conf               compositor: blur, transparency, corners, shadows
 ```
+
+---
+
+## Learn the Python behind the config
+
+Want to understand *how* the qtile config works and pick up reusable Python
+along the way? Read **[`docs/qtile-python-guide.md`](docs/qtile-python-guide.md)**
+— a file-by-file walkthrough that explains the patterns used here (dynamic
+imports, factory functions, `**kwargs` unpacking, decorators, optional
+dependencies, comprehensions…) and where else you'd use each one. The qtile
+Python files also carry teaching comments inline that point back to the guide's
+sections, so you can read the code and the explanation side by side.
 
 ---
 

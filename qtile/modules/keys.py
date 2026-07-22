@@ -1,11 +1,20 @@
 """Keybindings.
 
 mod = Super (Windows key). A printable cheat-sheet lives in the repo README.
+
+Python notes (full version in docs/qtile-python-guide.md §5):
+  • `keys` is just a LIST of Key OBJECTS. Adding a shortcut = adding a Key.
+  • `Key(modifiers, key, action, desc=...)` — modifiers is a list, so combining
+    keys is `[mod, "shift"]`.
+  • `lazy.<thing>()` builds a DEFERRED action: it records "do this" now and qtile
+    runs it only when you press the key. Nothing here executes at import time.
 """
 
 from libqtile.config import Key
 from libqtile.lazy import lazy
 
+# Naming these once (instead of repeating literals below) means one edit swaps
+# your terminal/launcher everywhere they're used.
 mod = "mod4"          # Super / Windows key
 terminal = "kitty"
 launcher = "rofi -show drun"
@@ -14,6 +23,7 @@ file_manager = "thunar"
 
 keys = [
     # ── Launching ────────────────────────────────────────────────────────────
+    # lazy.spawn("cmd") = run a shell command when the key is pressed.
     Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
     Key([mod], "d", lazy.spawn(launcher), desc="App launcher (rofi)"),
     Key([mod], "b", lazy.spawn(browser), desc="Launch browser"),
