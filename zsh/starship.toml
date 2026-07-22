@@ -1,5 +1,9 @@
 # Starship prompt — clean, two-line, Nerd-Font powered, and THEME-AWARE.
 # Docs: https://starship.rs/config/   |  Requires a Nerd Font in your terminal.
+# How it works: see docs/zsh-starship-guide.md §4. This is TOML (data, not a
+# script). The `format` references NAMED palette colours (seg1, seg2, base...),
+# and `palette` below picks which colour set is live — change one line, whole
+# prompt re-skins.
 #
 # Colours come from named palettes below, so the prompt matches your desktop
 # theme. Switch everything at once with `switch-theme <name>`, or change just

@@ -1,5 +1,9 @@
 # Aliases & helper functions — short, intuitive, easy to remember.
 # Sourced from ~/.zshrc. Each alias degrades gracefully if the tool is missing.
+#
+# Learning the shell? See docs/zsh-starship-guide.md §3. An ALIAS is a text
+# substitution (type `ll`, the shell expands it before running). A FUNCTION can
+# take arguments ($1, $2, ...) and run real logic.
 
 # ── Navigation ───────────────────────────────────────────────────────────────
 alias ..='cd ..'
@@ -97,18 +101,23 @@ alias qtile-log='tail -f ~/.local/share/qtile/qtile.log'
 alias theme="\$EDITOR ~/.config/qtile/theme.py"   # jump straight to the theme switcher
 
 # ── Helper functions ─────────────────────────────────────────────────────────
+# $1 is the first argument. ALWAYS quote it ("$1") so filenames with spaces work.
+# `builtin cd` forces the real cd even though we aliased `cd` to zoxide above.
 
 # mkcd — make a directory and cd into it in one step.
 mkcd() { mkdir -p "$1" && builtin cd "$1"; }
 
-# backup — copy a file to file.bak.<timestamp>.
+# backup — copy a file to file.bak.<timestamp>. $(date ...) is command
+# substitution: the date command's output is spliced into the filename.
 backup() { cp -r "$1" "$1.bak.$(date +%Y%m%d-%H%M%S)"; }
 
 # up — go up N directories:  `up 3` == cd ../../..
 up() {
+    # `local` scopes these to the function. "${1:-1}" defaults to 1 if no arg.
     local n="${1:-1}" p=""
+    # C-style loop builds "../../../" by repetition.
     for ((i = 0; i < n; i++)); do p="../$p"; done
-    builtin cd "$p" || return
+    builtin cd "$p" || return   # || return: bail if the cd fails
 }
 
 # f — fuzzy-find a file and open it in $EDITOR (needs fzf).
@@ -118,8 +127,10 @@ f() {
 }
 
 # extract — unpack (almost) any archive by extension.
+# `case` matches $1 against GLOB patterns (*.zip = "ends in .zip") and runs the
+# first match; `|` lists alternatives, `*)` is the catch-all default.
 extract() {
-    if [ -z "$1" ] || [ ! -f "$1" ]; then
+    if [ -z "$1" ] || [ ! -f "$1" ]; then   # -z: empty?  ! -f: not a file?
         echo "usage: extract <archive>"; return 1
     fi
     case "$1" in

@@ -203,6 +203,8 @@ nvim/
   lua/theme.lua            <- active colorscheme (one line)
 docs/
   qtile-python-guide.md    learn the Python behind the qtile config
+  zsh-starship-guide.md    learn the shell (zshrc, aliases, starship)
+  neovim-lua-guide.md      learn the Lua (init.lua, theme.lua)
 qtile/
   config.py                thin entry point (wires the modules together)
   theme.py                 <- ACTIVE_THEME lives here
@@ -218,15 +220,25 @@ picom/
 
 ---
 
-## Learn the Python behind the config
+## Learn the code
 
-Want to understand *how* the qtile config works and pick up reusable Python
-along the way? Read **[`docs/qtile-python-guide.md`](docs/qtile-python-guide.md)**
-— a file-by-file walkthrough that explains the patterns used here (dynamic
-imports, factory functions, `**kwargs` unpacking, decorators, optional
-dependencies, comprehensions…) and where else you'd use each one. The qtile
-Python files also carry teaching comments inline that point back to the guide's
-sections, so you can read the code and the explanation side by side.
+Want to understand *how* everything works and pick up reusable skills along the
+way? Three file-by-file walkthroughs, each formatted for an Obsidian vault
+(frontmatter, tags, `[[wikilinks]]`, callouts) and paired with inline teaching
+comments in the code that point back to the guide's sections:
+
+- **[`docs/qtile-python-guide.md`](docs/qtile-python-guide.md)** — the **Python**
+  behind qtile: dynamic imports, factory functions, `**kwargs` unpacking,
+  decorators, comprehensions, optional dependencies…
+- **[`docs/zsh-starship-guide.md`](docs/zsh-starship-guide.md)** — the **shell**:
+  sourcing, `export`, `command -v` guards, `eval "$(...)"`, arrays, functions,
+  `case`/globs, parameter expansion, and starship's palette trick.
+- **[`docs/neovim-lua-guide.md`](docs/neovim-lua-guide.md)** — the **Lua**:
+  modules & `require`, the `vim` API, tables, the `and/or` idiom, `pcall`, and
+  lazy.nvim plugin specs.
+
+Read each guide alongside its config files — the comments and the explanation
+line up section by section.
 
 ---
 

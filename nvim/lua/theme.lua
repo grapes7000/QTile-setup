@@ -4,4 +4,8 @@
 -- The value must match a preset key from the qtile themes/ set:
 --   nord, catppuccin_latte, catppuccin_frappe, catppuccin_macchiato,
 --   catppuccin_mocha, gruvbox
+--
+-- Lua note (docs/neovim-lua-guide.md §2): a file used as a module returns
+-- WHATEVER it `return`s. So require("theme") in init.lua evaluates to this
+-- string. A module can return a string, table, or function — here, a string.
 return "catppuccin_mocha"
