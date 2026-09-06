@@ -19,11 +19,11 @@ from libqtile.lazy import lazy
 # the Groups and the keys are both derived from it.
 workspaces = [
     ("1", "󰈹"),   # web
-    ("2", ""),   # code
-    ("3", ""),   # terminal
-    ("4", ""),   # files
+    ("2", "2"),   # code
+    ("3", "3"),   # terminal
+    ("4", "4"),   # files
     ("5", "󰙯"),   # chat
-    ("6", ""),   # media
+    ("6", "6"),   # media
 ]
 
 # LIST COMPREHENSION: "make a Group for each (name, label) pair in workspaces".

@@ -64,7 +64,7 @@ keys = [
     # ── Session ──────────────────────────────────────────────────────────────
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload qtile config"),
     Key([mod, "control"], "q", lazy.shutdown(), desc="Quit qtile"),
-    Key([mod], "x", lazy.spawn("rofi -show power-menu -modi power-menu:rofi-power-menu"),
+    Key([mod], "x", lazy.spawn("~/.local/bin/qtile-power-menu"),
         desc="Power menu"),
 
     # ── Screenshots ──────────────────────────────────────────────────────────

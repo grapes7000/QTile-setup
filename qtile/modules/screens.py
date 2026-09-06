@@ -119,7 +119,7 @@ def build_widgets():
             urgent_border=colors["urgent"],
             background=colors["bg_alt"],
         ),
-        widget.TextBox(text="", **_sep),
+        widget.TextBox(text=" · ", **_sep),
         widget.WindowName(
             foreground=colors["fg"],
             background=colors["bg_alt"],
@@ -133,7 +133,7 @@ def build_widgets():
         widget.Spacer(background=colors["bg_alt"]),
 
         # System monitors
-        widget.TextBox(text="", foreground=colors["blue"],
+        widget.TextBox(text="CPU", foreground=colors["blue"],
                        background=colors["bg_alt"], **icon),
         widget.CPU(format="{load_percent:.0f}%", background=colors["bg_alt"],
                    foreground=colors["fg"], decorations=pill(colors["bg_light"])),
@@ -144,7 +144,7 @@ def build_widgets():
         widget.Spacer(length=8, background=colors["bg_alt"]),
 
         # Volume
-        widget.TextBox(text="", foreground=colors["green"],
+        widget.TextBox(text="VOL", foreground=colors["green"],
                        background=colors["bg_alt"], **icon),
         widget.Volume(background=colors["bg_alt"], foreground=colors["fg"],
                       decorations=pill(colors["bg_light"])),
@@ -152,7 +152,7 @@ def build_widgets():
         widget.Spacer(length=8, background=colors["bg_alt"]),
 
         # Clock
-        widget.TextBox(text="", foreground=colors["accent"],
+        widget.TextBox(text="TIME", foreground=colors["accent"],
                        background=colors["bg_alt"], **icon),
         widget.Clock(format="%a %d %b  %H:%M", background=colors["bg_alt"],
                      foreground=colors["fg"], decorations=pill(colors["bg_light"])),
@@ -178,7 +178,7 @@ def build_widgets():
         ):
             battery = [
                 widget.Spacer(length=8, background=colors["bg_alt"]),
-                widget.TextBox(text="", foreground=colors["yellow"],
+                widget.TextBox(text="BAT", foreground=colors["yellow"],
                                background=colors["bg_alt"], **icon),
                 widget.Battery(
                     format="{percent:2.0%}",

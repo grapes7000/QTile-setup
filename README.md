@@ -19,22 +19,36 @@ Ships with 6 ready-to-use theme presets (colors **and** shapes in one file each)
 ```bash
 git clone https://github.com/grapes7000/qtile-setup.git ~/QTile-setup
 cd ~/QTile-setup
-./install.sh
+./install.sh --vm    # omit --vm on a physical desktop
 ```
 
-The installer **auto-detects your package manager** (`pacman` / `apt` / `dnf`),
-installs everything, and symlinks the configs into `~/.config` (backing up
-anything already there — nothing is silently overwritten).
+Run as your regular desktop user with sudo access, **not** as root. On a fresh
+Arch installation, install `git` and `sudo` first and ensure networking works.
+The installer detects `pacman` / `apt` / `dnf`; **Arch/X11 is the validated
+installation target**. The apt/dnf paths are best-effort and may need additional
+distro-specific packages. Arch uses a full `pacman -Syu` transaction to avoid
+partial upgrades; review its package/conflict prompts.
+
+Configs are symlinked into `~/.config`, with timestamped backups of existing
+files. Keep the checkout in place: moving it breaks those links. A new
+`~/.xinitrc` is supplied only if you do not already have one. Existing session
+configuration and your network service selection are preserved.
 
 Then:
-- Log out and choose **qtile** at your display manager (or add `exec qtile start`
-  to `~/.xinitrc` if you use `startx`).
+- Log out/in and choose **Qtile (X11)** in your existing display manager, or run
+  `startx` from a local text console. If you already had an `.xinitrc`, its final
+  window-manager command must be `exec qtile start`.
+- On a fresh VM using NetworkManager, enable it with
+  `sudo systemctl enable --now NetworkManager`. Do not enable competing network
+  managers on an already-configured machine.
 - Open a new terminal to get zsh + starship.
 
 Installer flags:
 
 ```bash
-./install.sh --no-pkgs    # only link configs, skip system packages
+./install.sh --no-pkgs    # skip packages; still downloads Oh My Zsh/plugins
+./install.sh --offline    # link configs only; no downloads or shell change
+./install.sh --vm         # persistently disable Picom for this user
 ./install.sh --no-shell   # don't change your login shell to zsh
 ```
 
@@ -54,18 +68,19 @@ switch-theme --list     # list available presets
 (The starship prompt updates on your next prompt automatically; open Neovim
 instances pick up the new colorscheme the next time you launch them.)
 
-**Option B — one line, by hand:** edit `ACTIVE_THEME` in `~/.config/qtile/theme.py`:
+**Option B — Qtile only, by hand:** edit `ACTIVE_THEME` in `~/.config/qtile/theme.py`:
 
 ```python
 ACTIVE_THEME = "nord"     # <- change this, then press  Mod+Ctrl+r
 ```
 
-Both **colors and shapes** (gaps, corner radius, border width, bar height, font)
+Qtile **colors and shapes** (gaps, bar-widget corner radius, border width, bar height, font)
 come from the theme file, so the entire look changes together. For example
 `gruvbox` deliberately uses chunkier borders and near-square corners for a retro
 feel, while the Catppuccin flavors are soft and rounded.
 
-Everything stays in sync — the **starship prompt** uses matching palettes and
+Using `switch-theme` keeps the four supported applications in sync. Picom
+window corners, Rofi, Dunst and wallpaper are configured separately. The **starship prompt** uses matching palettes and
 **Neovim** loads the matching colorscheme (with a themed `lualine` statusline),
 so your bar, terminal, prompt, and editor all share one look.
 
@@ -90,6 +105,7 @@ so your bar, terminal, prompt, and editor all share one look.
 | `Mod + Shift + 1..6` | Send window to workspace |
 | `Mod + Ctrl + r` | Reload qtile (apply theme changes) |
 | `Mod + Ctrl + q` | Quit qtile |
+| `Mod + x` | Confirmed logout / suspend / reboot / power-off menu |
 | `Print` / `Mod + Print` | Screenshot region / full |
 | Media & brightness keys | Volume, play/pause, brightness |
 
@@ -129,8 +145,14 @@ file), `extract <archive>` (unpacks almost any archive format).
 - **Editor:** Neovim with a lean `init.lua` (lazy.nvim, themed `lualine`, and
   matching colorschemes: catppuccin, nord.nvim, gruvbox.nvim)
 - **CLI tools:** eza, bat, fd, ripgrep, fzf, zoxide
-- **Desktop:** qtile (+ qtile-extras for the rounded "pill" bar), kitty, rofi,
-  dunst, feh, flameshot, playerctl, brightnessctl, network applet
+- **Desktop (Arch):** Qtile, Xorg/startx, Kitty, Rofi, Firefox, Thunar, Dunst,
+  Feh, Flameshot, playerctl, brightnessctl, NetworkManager applet, Blueman
+- **Audio (Arch):** PipeWire, pipewire-pulse, WirePlumber, alsa-utils, pavucontrol;
+  services/socket activation manage audio, rather than autostart spawning daemons
+- **Optional bar decorations:** `qtile-extras` is an AUR package on Arch and is
+  excluded from the official pacman transaction. Install a release matching
+  your Qtile version for rounded widget backgrounds. Without it, the bar uses
+  stock Qtile widgets.
 - **Compositor:** picom, pre-configured for blur, transparency, rounded corners,
   shadows and fades (see below)
 - **Font:** JetBrainsMono Nerd Font (needed for the icons/glyphs)
@@ -161,27 +183,17 @@ and launched from `qtile/autostart.sh`). Out of the box you get:
 
 ### Disabling picom (VMs & GPU-less machines)
 
-The `glx` backend and `dual_kawase` blur need working GL/GPU support. In a **VM**
-or on a box without it, picom may fail to start, flicker, or lag. You have three
-options, easiest first:
+Picom is automatically skipped when `systemd-detect-virt --vm` detects a VM.
+`./install.sh --vm` also saves `QTILE_COMPOSITOR=0` in
+`~/.config/qtile-setup/session.env`. This preference lives outside the repository.
 
-1. **Turn it off entirely** — comment out the picom line in
-   `~/.config/qtile/autostart.sh` and reload qtile (`Mod+Ctrl+r`), or just kill
-   it for the current session:
-   ```bash
-   pkill picom
-   ```
-   Everything still works — you just lose the blur/shadows/transparency.
+To override detection, put `QTILE_COMPOSITOR=1` in that file and start a new
+session. GLX and blur require suitable graphics support. If effects lag, use
+`backend = "xrender"` and `method = "none"` in `picom.conf`.
 
-2. **Keep effects but use the software backend** — edit `~/.config/picom/picom.conf`:
-   ```ini
-   backend = "xrender";   # instead of "glx"
-   ```
-   and in the `blur:` block set `method = "none";`. This keeps transparency,
-   corners and shadows but drops GPU blur (much friendlier to VMs).
-
-3. **Run picom without the config** — start it with plain defaults:
-   `picom --daemon` (edit the autostart line to drop `--config …`).
+To stop a running compositor immediately, run `pkill picom`. Autostart runs
+**once per session**; reloading Qtile does not stop or restart its background
+programs. Editing `session.env` affects the next session.
 
 To make picom **fully opaque again** without removing it, set
 `inactive-opacity = 1.0`, `frame-opacity = 1.0`, and clear the `opacity-rule`
@@ -194,6 +206,9 @@ list.
 ```
 install.sh                 auto-detecting installer
 scripts/switch-theme.sh    one-command theme swapper (linked as `switch-theme`)
+scripts/power-menu.sh      local Rofi session menu with confirmation
+session/xinitrc            initial X11 session launcher
+tests/test_setup.py        isolated installer/theme regression checks
 zsh/
   zshrc                    oh-my-zsh + starship + plugins
   aliases.zsh              all aliases & helper functions
@@ -247,7 +262,7 @@ line up section by section.
 Drop one file in `qtile/themes/`, say `mytheme.py`, copying the structure of any
 existing theme — it must define a `colors` dict and a `shape` dict with the same
 keys (they're validated on load, so a typo fails loudly with a clear message).
-qtile discovers it automatically. To carry the same name across everything else,
+Use lowercase letters, digits and underscores for preset names. Qtile discovers it automatically. To carry the same name across everything else,
 optionally add:
 
 - `kitty/themes/mytheme.conf` — a matching kitty palette
@@ -274,3 +289,17 @@ untouched (Neovim, for instance, falls back to its default colorscheme).
   back to stock (square) qtile widgets if it isn't — nothing breaks either way.
 - Icons look wrong? Make sure a **Nerd Font** is installed and selected in your
   terminal (the installer pulls in JetBrainsMono Nerd Font on most distros).
+
+## Validation
+
+Run `python -m unittest discover -s tests -v` for isolated installer and theme
+regressions. They never install packages or alter your live configuration.
+With ShellCheck installed, run:
+
+```bash
+shellcheck -S warning install.sh scripts/*.sh qtile/autostart.sh session/xinitrc
+```
+
+The configuration has also been imported and validated with Qtile 0.37.0,
+including all six themes, reloads, stock widgets and matching Qtile extras. A graphical VM session still
+needs checking for display-driver, compositor and audio behavior.

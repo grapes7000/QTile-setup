@@ -7,7 +7,9 @@
 # backed up, never clobbered.
 #
 #   ./install.sh              # full install
-#   ./install.sh --no-pkgs    # skip system packages, just link configs
+#   ./install.sh --no-pkgs    # skip packages (still downloads shell plugins)
+#   ./install.sh --offline    # link configs only, no packages or downloads
+#   ./install.sh --vm         # disable compositor for this user
 #   ./install.sh --no-shell   # don't change your login shell to zsh
 set -euo pipefail
 
@@ -21,16 +23,24 @@ err()   { printf '%s  ✗%s %s\n' "$c_red"    "$c_reset" "$*" >&2; }
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="$HOME/.config"
-STAMP="$(date +%Y%m%d-%H%M%S)"
-DO_PKGS=1; DO_SHELL=1
+STAMP="$(date +%Y%m%d-%H%M%S-%N)"
+DO_PKGS=1; DO_SHELL=1; DO_DOWNLOADS=1; VM_MODE=0
 for arg in "$@"; do
     case "$arg" in
         --no-pkgs)  DO_PKGS=0 ;;
+        --offline) DO_PKGS=0; DO_DOWNLOADS=0; DO_SHELL=0 ;;
+        --vm) VM_MODE=1 ;;
         --no-shell) DO_SHELL=0 ;;
         -h|--help)  grep '^#' "$0" | sed 's/^# \{0,1\}//' | head -20; exit 0 ;;
-        *) warn "Unknown option: $arg" ;;
+        *) err "Unknown option: $arg"; exit 2 ;;
     esac
 done
+
+if [ "$EUID" -eq 0 ]; then
+    err "Run as your desktop user, without sudo; package commands request sudo themselves."
+    exit 1
+fi
+export PATH="$HOME/.local/bin:$PATH"
 
 # ── Detect package manager ───────────────────────────────────────────────────
 PM=""
@@ -39,10 +49,10 @@ for candidate in pacman apt dnf; do
 done
 
 pm_install() {
-    # Install packages, tolerating ones that don't exist in a given repo.
+    # Required package failures must stop installation before configs change.
     [ "$#" -eq 0 ] && return 0
     case "$PM" in
-        pacman) sudo pacman -S --needed --noconfirm "$@" ;;
+        pacman) sudo pacman -Syu --needed "$@" ;;
         apt)    sudo apt-get install -y "$@" ;;
         dnf)    sudo dnf install -y "$@" ;;
     esac
@@ -58,10 +68,14 @@ install_base_packages() {
     local base_pacman=(git curl wget zsh neovim kitty rofi picom feh dunst
         flameshot playerctl brightnessctl network-manager-applet ripgrep fd bat
         fzf eza zoxide starship unzip ttf-jetbrains-mono-nerd python-psutil
-        python-qtile qtile-extras)
+        qtile xorg-server xorg-xinit xorg-xset xorg-xsetroot mesa
+        firefox thunar networkmanager pipewire pipewire-pulse wireplumber
+        alsa-utils pavucontrol xclip blueman)
     local base_apt=(git curl wget zsh neovim kitty rofi picom feh dunst
         flameshot playerctl brightnessctl network-manager-gnome ripgrep fd-find
-        bat fzf unzip fonts-jetbrains-mono python3-psutil python3-pip pipx)
+        bat fzf unzip fonts-jetbrains-mono python3-psutil python3-pip pipx
+        qtile xserver-xorg xinit x11-xserver-utils thunar network-manager
+        pipewire pipewire-pulse wireplumber alsa-utils pavucontrol xclip blueman)
     local base_dnf=(git curl wget zsh neovim kitty rofi picom feh dunst
         flameshot playerctl brightnessctl network-manager-applet ripgrep fd-find
         bat fzf eza zoxide unzip jetbrains-mono-fonts python3-psutil python3-pip
@@ -75,25 +89,28 @@ install_base_packages() {
     esac
 }
 
-# ── qtile (+ extras) — via pipx/pip where the distro package is missing ──────
+# ── Qtile — isolated pipx fallback where the distro package is missing ──────
 install_qtile() {
     if command -v qtile >/dev/null 2>&1; then ok "qtile already installed"; return; fi
-    info "Installing qtile via pipx/pip ..."
-    if command -v pipx >/dev/null 2>&1; then
-        pipx install qtile || pip install --user qtile
-        pipx inject qtile qtile-extras psutil 2>/dev/null || \
-            pip install --user qtile-extras psutil
-    else
-        pip install --user qtile qtile-extras psutil
+    if ! command -v pipx >/dev/null 2>&1; then
+        err "Qtile is missing. Install your distribution's qtile package first."
+        return 1
     fi
+    info "Installing qtile in an isolated pipx environment ..."
+    pipx install qtile
+    pipx inject qtile psutil
+    command -v qtile >/dev/null 2>&1 || {
+        err "Qtile is not on PATH after installation."; return 1;
+    }
 }
 
 # ── Extra CLI tools not always in distro repos ───────────────────────────────
 install_extra_tools() {
+    mkdir -p "$HOME/.local/bin"
     # starship — official installer if not present.
     if ! command -v starship >/dev/null 2>&1; then
         info "Installing starship ..."
-        curl -sS https://starship.rs/install.sh | sh -s -- --yes || \
+        curl -fsS https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin" || \
             warn "starship install failed — install it manually from starship.rs"
     else ok "starship already installed"; fi
 
@@ -109,10 +126,13 @@ install_extra_tools() {
 
     # On Debian/Ubuntu, fd/bat land as fdfind/batcat — add friendly shims.
     mkdir -p "$HOME/.local/bin"
-    command -v fdfind  >/dev/null 2>&1 && ! command -v fd  >/dev/null 2>&1 \
-        && ln -sf "$(command -v fdfind)"  "$HOME/.local/bin/fd"
-    command -v batcat  >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1 \
-        && ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+    if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
+        ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+    fi
+    if command -v batcat >/dev/null 2>&1 && ! command -v bat >/dev/null 2>&1; then
+        ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+    fi
+    return 0
 }
 
 # ── oh-my-zsh + plugins ──────────────────────────────────────────────────────
@@ -121,8 +141,9 @@ install_ohmyzsh() {
         ok "oh-my-zsh already installed"
     else
         info "Installing oh-my-zsh ..."
-        RUNZSH=no CHSH=no KEEP_ZSHRC=yes \
-            sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+        local omz_installer
+        omz_installer="$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+        RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$omz_installer"
     fi
 
     local ZC="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
@@ -171,12 +192,33 @@ link_configs() {
     for t in "$REPO_DIR"/kitty/themes/*.conf; do
         link "$t" "$CONFIG/kitty/themes/$(basename "$t")"
     done
-    # default kitty theme -> match qtile's default (catppuccin_mocha)
-    [ -e "$CONFIG/kitty/theme.conf" ] || \
-        ln -sf "themes/catppuccin_mocha.conf" "$CONFIG/kitty/theme.conf"
+    # Use the selected Qtile preset when creating the initial terminal palette.
+    local active
+    active=$(sed -n 's/^ACTIVE_THEME = "\([a-z][a-z0-9_]*\)"/\1/p' "$REPO_DIR/qtile/theme.py")
+    if [ ! -f "$REPO_DIR/kitty/themes/$active.conf" ]; then
+        active=catppuccin_mocha
+    fi
+    if [ ! -e "$CONFIG/kitty/theme.conf" ]; then
+        link "$REPO_DIR/kitty/themes/$active.conf" "$CONFIG/kitty/theme.conf"
+    fi
     # theme switcher on PATH
     chmod +x "$REPO_DIR/scripts/switch-theme.sh"
     link "$REPO_DIR/scripts/switch-theme.sh" "$HOME/.local/bin/switch-theme"
+    link "$REPO_DIR/scripts/power-menu.sh" "$HOME/.local/bin/qtile-power-menu"
+    if [ ! -e "$HOME/.xinitrc" ] && [ ! -L "$HOME/.xinitrc" ]; then
+        link "$REPO_DIR/session/xinitrc" "$HOME/.xinitrc"
+    else
+        info "Existing ~/.xinitrc preserved; select Qtile in your display manager or use exec qtile start."
+    fi
+    if [ "$VM_MODE" -eq 1 ]; then
+        mkdir -p "$CONFIG/qtile-setup"
+        local session_env="$CONFIG/qtile-setup/session.env"
+        if [ -f "$session_env" ] && grep -q '^QTILE_COMPOSITOR=' "$session_env"; then
+            sed -i --follow-symlinks 's/^QTILE_COMPOSITOR=.*/QTILE_COMPOSITOR=0/' "$session_env"
+        else
+            printf '\nQTILE_COMPOSITOR=0\n' >> "$session_env"
+        fi
+    fi
 }
 
 # ── Login shell ──────────────────────────────────────────────────────────────
@@ -206,17 +248,23 @@ main() {
         warn "skipping system packages (--no-pkgs or no package manager)"
     fi
 
-    install_ohmyzsh
+    if [ "$DO_DOWNLOADS" -eq 1 ]; then
+        install_ohmyzsh
+    fi
     link_configs
     set_default_shell
+    if [ "$DO_PKGS" -eq 1 ]; then
+        info "Qtile extras is optional (AUR on Arch); install a release matching Qtile for rounded bar widgets."
+        info "If networking is not managed already: sudo systemctl enable --now NetworkManager"
+    fi
 
     echo
     ok "All done!"
     cat <<EOF
 
 Next steps:
-  • Log out and pick 'qtile' from your display manager (or add 'exec qtile start'
-    to ~/.xinitrc if you use startx).
+  • Log out/in and choose Qtile (X11), or run startx from a local text console.
+    A new ~/.xinitrc is created only when none existed.
   • Open a new terminal to load zsh + starship.
   • Switch the whole look any time:   switch-theme          (interactive)
                                        switch-theme gruvbox  (direct)
@@ -227,4 +275,6 @@ Font is pulled in automatically on most distros).
 EOF
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi

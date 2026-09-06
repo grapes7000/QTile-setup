@@ -86,7 +86,7 @@ vim.opt.rtp:prepend(lazypath)
 -- "spec" lazy.nvim reads. `opts` tables are passed to each plugin's own setup.
 require("lazy").setup({
   { "catppuccin/nvim", name = "catppuccin", lazy = false, priority = 1000,
-    opts = { flavour = chosen.flavour or "mocha" } },
+    opts = { flavour = chosen.scheme == "catppuccin" and chosen.flavour or "mocha" } },
   { "shaunsingh/nord.nvim", lazy = false, priority = 1000 },
   { "ellisonleao/gruvbox.nvim", lazy = false, priority = 1000,
     opts = { contrast = "" } },
