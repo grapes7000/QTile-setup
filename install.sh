@@ -104,6 +104,39 @@ install_qtile() {
     }
 }
 
+# ── Display-manager session ──────────────────────────────────────────────────
+install_qtile_session() {
+    # ~/.xinitrc handles `startx`, but display managers need an X11 session
+    # desktop file. Distro packages often provide one, but pipx installs do not.
+    local qtile_bin session_file tmp
+    qtile_bin="$(command -v qtile || true)"
+    [ -n "$qtile_bin" ] || { warn "qtile not found; cannot register X11 session"; return 0; }
+
+    session_file="/usr/share/xsessions/qtile.desktop"
+    if [ -f "$session_file" ]; then
+        ok "Qtile X11 session already registered"
+        return 0
+    fi
+
+    info "Registering Qtile X11 session with the display manager ..."
+    tmp="$(mktemp)"
+    cat > "$tmp" <<EOF
+[Desktop Entry]
+Name=Qtile
+Comment=Qtile X11 window manager
+Exec=$qtile_bin start
+TryExec=$qtile_bin
+Type=Application
+DesktopNames=Qtile
+EOF
+    if sudo install -Dm644 "$tmp" "$session_file"; then
+        ok "registered $session_file"
+    else
+        warn "could not install $session_file; start Qtile with startx from a TTY"
+    fi
+    rm -f "$tmp"
+}
+
 # ── Extra CLI tools not always in distro repos ───────────────────────────────
 install_extra_tools() {
     mkdir -p "$HOME/.local/bin"
@@ -208,7 +241,7 @@ link_configs() {
     if [ ! -e "$HOME/.xinitrc" ] && [ ! -L "$HOME/.xinitrc" ]; then
         link "$REPO_DIR/session/xinitrc" "$HOME/.xinitrc"
     else
-        info "Existing ~/.xinitrc preserved; select Qtile in your display manager or use exec qtile start."
+        info "Existing ~/.xinitrc preserved; select Qtile in your display manager or use startx from a TTY."
     fi
     if [ "$VM_MODE" -eq 1 ]; then
         mkdir -p "$CONFIG/qtile-setup"
@@ -252,6 +285,7 @@ main() {
         install_ohmyzsh
     fi
     link_configs
+    install_qtile_session
     set_default_shell
     if [ "$DO_PKGS" -eq 1 ]; then
         info "Qtile extras is optional (AUR on Arch); install a release matching Qtile for rounded bar widgets."
@@ -263,8 +297,12 @@ main() {
     cat <<EOF
 
 Next steps:
-  • Log out/in and choose Qtile (X11), or run startx from a local text console.
+  • Log out and choose Qtile from your display manager. The installer now
+    registers an X11 session when your distro's Qtile package does not provide one.
+  • If you do not use a display manager, switch to a local TTY and run: startx
     A new ~/.xinitrc is created only when none existed.
+  • Do not run `qtile start` inside another active desktop session; Qtile needs
+    to own its X display as the window manager.
   • Open a new terminal to load zsh + starship.
   • Switch the whole look any time:   switch-theme          (interactive)
                                        switch-theme gruvbox  (direct)
